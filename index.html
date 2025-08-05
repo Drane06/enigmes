@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Énigme des 3 Personnes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B5CF6, #A855F7);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .game-area {
+            padding: 30px;
+        }
+
+        .houses-grid {
+            display: grid;
+            grid-template-rows: repeat(4, auto);
+            grid-template-columns: auto 1fr 1fr 1fr;
+            gap: 2px;
+            margin-bottom: 30px;
+            border: 3px solid #8B5CF6;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #8B5CF6;
+        }
+
+        .table-header, .table-row {
+            display: contents;
+        }
+
+        .table-cell {
+            background: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .table-cell.header {
+            background: #8B5CF6;
+            color: white;
+            font-size: 1.1em;
+        }
+
+        .table-cell.category {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #8B5CF6;
+        }
+
+        .house-color-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .house-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+
+        .house-color.red { background: #ff4757; }
+        .house-color.white { background: #ffffff; }
+        .house-color.blue { background: #3742fa; }
+
+        .drop-zone {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            color: #666;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .drop-zone.occupied {
+            border-color: #28a745;
+            background: #e8f5e9;
+            color: #155724;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #8B5CF6;
+            background: #f3f0ff;
+        }
+
+        .house {
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            min-height: auto;
+            background: none;
+            position: static;
+        }
+
+        .house.drag-over {
+            border: none;
+            background: none;
+            transform: none;
+        }
+
+        .house-label {
+            display: none;
+        }
+
+        .cards-area {
+            margin-top: 30px;
+        }
+
+        .cards-section {
+            margin-bottom: 25px;
+        }
+
+        .cards-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #8B5CF6;
+            padding-bottom: 5px;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 12px;
+            cursor: grab;
+            user-select: none;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .card:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        .card.nationality { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+        .card.animal { background: linear-gradient(135deg, #4ecdc4, #44bd87); }
+        .card.sport { background: linear-gradient(135deg, #45b7d1, #96ceb4); }
+
+        .conclusion {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 5px solid #8B5CF6;
+        }
+
+        .conclusion h3 {
+            color: #8B5CF6;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .conclusion ul {
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .conclusion li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        .conclusion .highlight {
+            background: #e8f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8B5CF6, #A855F7);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+        }
+
+        .result {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .clues {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .clues h3 {
+            color: #8B5CF6;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .clue {
+            background: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border-left: 4px solid #8B5CF6;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .houses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .cards-container {
+                justify-content: center;
+            }
+            
+            .game-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Énigme des 3 Personnes</h1>
+            <p>Déplacez les cartes pour résoudre l'énigme logique !</p>
+            <p style="font-size: 0.9em; opacity: 0.9; margin-top: 10px;">Exercice inspiré de celui de la Maison de l'IA</p>
+        </div>
+
+        <div class="game-area">
+            <div class="houses-grid">
+                <!-- Ligne MAISON -->
+                <div class="table-row">
+                    <div class="table-cell category">MAISON</div>
+                    <div class="table-cell house-color-cell">
+                        <div class="house-color white"></div>
+                    </div>
+                    <div class="table-cell house-color-cell">
+                        <div class="house-color blue"></div>
+                    </div>
+                    <div class="table-cell house-color-cell">
+                        <div class="house-color red"></div>
+                    </div>
+                </div>
+
+                <!-- Ligne NATIONALITÉ -->
+                <div class="table-row">
+                    <div class="table-cell category">NATIONALITÉ</div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="nationality" data-position="gauche">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="nationality" data-position="milieu">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="nationality" data-position="droite">Glissez ici</div>
+                    </div>
+                </div>
+
+                <!-- Ligne ANIMAL -->
+                <div class="table-row">
+                    <div class="table-cell category">ANIMAL</div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="animal" data-position="gauche">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="animal" data-position="milieu">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="animal" data-position="droite">Glissez ici</div>
+                    </div>
+                </div>
+
+                <!-- Ligne SPORT -->
+                <div class="table-row">
+                    <div class="table-cell category">SPORT</div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="sport" data-position="gauche">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="sport" data-position="milieu">Glissez ici</div>
+                    </div>
+                    <div class="table-cell">
+                        <div class="drop-zone" data-type="sport" data-position="droite">Glissez ici</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards-area">
+                <div class="cards-section">
+                    <div class="cards-title">🌍 Nationalités</div>
+                    <div class="cards-container" id="nationality-cards">
+                        <div class="card nationality" draggable="true" data-type="nationality" data-value="bresil">Brésil</div>
+                        <div class="card nationality" draggable="true" data-type="nationality" data-value="chine">Chine</div>
+                        <div class="card nationality" draggable="true" data-type="nationality" data-value="france">France</div>
+                    </div>
+                </div>
+
+                <div class="cards-section">
+                    <div class="cards-title">🐾 Animaux</div>
+                    <div class="cards-container" id="animal-cards">
+                        <div class="card animal" draggable="true" data-type="animal" data-value="chien">Chien</div>
+                        <div class="card animal" draggable="true" data-type="animal" data-value="poissons">Poissons</div>
+                        <div class="card animal" draggable="true" data-type="animal" data-value="chats">Chats</div>
+                    </div>
+                </div>
+
+                <div class="cards-section">
+                    <div class="cards-title">⚽ Sports</div>
+                    <div class="cards-container" id="sport-cards">
+                        <div class="card sport" draggable="true" data-type="sport" data-value="basket">Basket</div>
+                        <div class="card sport" draggable="true" data-type="sport" data-value="football">Football</div>
+                        <div class="card sport" draggable="true" data-type="sport" data-value="tennis">Tennis</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn" onclick="checkSolution()">✅ Vérifier la Solution</button>
+                <button class="btn secondary" onclick="resetGame()">🔄 Recommencer</button>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="clues">
+                <h3>📝 Indices à utiliser :</h3>
+                <div class="clue">1. La personne originaire du Brésil ne vit pas dans la maison du milieu.</div>
+                <div class="clue">2. La personne avec le chien joue au basket.</div>
+                <div class="clue">3. Il y a une maison entre la personne qui joue au football et la maison rouge (sur la droite).</div>
+                <div class="clue">4. La personne avec les poissons vit directement à gauche de la personne qui a des chats.</div>
+                <div class="clue">5. La personne avec le chien vit directement à droite de la maison bleue.</div>
+                <div class="clue">6. La personne originaire de Chine vit dans la maison la plus à droite.</div>
+            </div>
+
+            <div class="conclusion">
+                <h3>📚 À propos de ce Einstein Puzzle</h3>
+                <p>Ce type d'énigme logique, aussi appelé <strong>Einstein Puzzle</strong>, développe des compétences algorithmiques importantes :</p>
+                <ul>
+                    <li>Il demande d'<strong>analyser des données (les indices)</strong>,</li>
+                    <li>d'<strong>appliquer des règles de manière systématique</strong>,</li>
+                    <li>de <strong>tester des hypothèses</strong>,</li>
+                    <li>et de <strong>suivre un raisonnement étape par étape</strong> pour arriver à la solution.</li>
+                </ul>
+                <p class="highlight">➡️ Ce processus peut être <strong>modélisé comme un algorithme de résolution de problème</strong>.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let draggedCard = null;
+        let currentPlacements = {};
+        let houseColors = ['', '', '']; // Les couleurs seront déterminées par la logique
+
+        // Solution correcte finale validée
+        const correctSolution = {
+            gauche: { nationality: 'bresil', animal: 'poissons', sport: 'football' },
+            milieu: { nationality: 'france', animal: 'chats', sport: 'tennis' },
+            droite: { nationality: 'chine', animal: 'chien', sport: 'basket' }
+        };
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+            setupEventListeners();
+        });
+
+        function initializeGame() {
+            currentPlacements = {};
+            clearFeedback();
+        }
+
+        function setupEventListeners() {
+            // Drag & Drop pour les cartes
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('dragstart', handleDragStart);
+            });
+
+            // Drop zones
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragenter', handleDragEnter);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            draggedCard = this;
+            this.style.opacity = '0.5';
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('drop-zone')) {
+                e.target.classList.add('drag-over');
+            }
+        }
+
+        function handleDragLeave(e) {
+            if (e.target.classList.contains('drop-zone')) {
+                e.target.classList.remove('drag-over');
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const dropZone = e.target;
+            dropZone.classList.remove('drag-over');
+
+            if (!dropZone.classList.contains('drop-zone')) return;
+
+            const cardType = draggedCard.dataset.type;
+            const zoneType = dropZone.dataset.type;
+            const position = dropZone.dataset.position;
+
+            // Vérifier si le type correspond
+            if (cardType !== zoneType) {
+                showFeedback('Vous ne pouvez placer cette carte que dans la zone correspondante !', 'error');
+                draggedCard.style.opacity = '1';
+                return;
+            }
+
+            // Retirer la carte de son ancienne position si elle était déjà placée
+            const oldPlacement = findCardPlacement(draggedCard.dataset.value);
+            if (oldPlacement) {
+                const oldZone = document.querySelector(`[data-type="${cardType}"][data-position="${oldPlacement}"]`);
+                oldZone.innerHTML = 'Glissez ici';
+                oldZone.classList.remove('occupied');
+                delete currentPlacements[`${oldPlacement}-${cardType}`];
+            }
+
+            // Retirer l'ancienne carte de cette zone si elle existe
+            if (currentPlacements[`${position}-${cardType}`]) {
+                const oldCard = document.querySelector(`[data-value="${currentPlacements[`${position}-${cardType}`]}"]`);
+                if (oldCard) {
+                    const originalContainer = document.getElementById(`${cardType}-cards`);
+                    originalContainer.appendChild(oldCard);
+                    oldCard.style.opacity = '1';
+                }
+            }
+
+            // Placer la nouvelle carte
+            dropZone.innerHTML = '';
+            dropZone.appendChild(draggedCard);
+            dropZone.classList.add('occupied');
+            
+            currentPlacements[`${position}-${cardType}`] = draggedCard.dataset.value;
+            draggedCard.style.opacity = '1';
+            draggedCard = null;
+
+            clearFeedback();
+        }
+
+        function findCardPlacement(cardValue) {
+            for (let key in currentPlacements) {
+                if (currentPlacements[key] === cardValue) {
+                    return key.split('-')[0];
+                }
+            }
+            return null;
+        }
+
+        function checkSolution() {
+            let isCorrect = true;
+            let feedback = '';
+
+            // Vérifier si toutes les cartes sont placées
+            const totalCards = document.querySelectorAll('.card').length;
+            const placedCards = Object.keys(currentPlacements).length;
+
+            if (placedCards !== totalCards) {
+                showFeedback('Veuillez placer toutes les cartes avant de vérifier !', 'error');
+                return;
+            }
+
+            // Vérifier chaque position (gauche, milieu, droite)
+            const positions = ['gauche', 'milieu', 'droite'];
+            for (let position of positions) {
+                const nationality = currentPlacements[`${position}-nationality`];
+                const animal = currentPlacements[`${position}-animal`];
+                const sport = currentPlacements[`${position}-sport`];
+
+                if (nationality !== correctSolution[position].nationality ||
+                    animal !== correctSolution[position].animal ||
+                    sport !== correctSolution[position].sport) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            if (isCorrect) {
+                showFeedback('🎉 Félicitations ! Vous avez résolu l\'énigme correctement !', 'success');
+                // Ajouter des effets visuels de victoire
+                document.querySelectorAll('.table-cell').forEach(cell => {
+                    cell.style.animation = 'pulse 1s ease-in-out 3';
+                });
+            } else {
+                showFeedback('❌ Pas encore correct. Réfléchissez aux indices et réessayez !', 'error');
+            }
+        }
+
+        function showHint() {
+            const hints = [
+                "💡 Commencez par identifier les contraintes absolues (positions fixes).",
+                "💡 Utilisez les relations spatiales pour établir des liens entre les éléments.",
+                "💡 Testez vos hypothèses étape par étape et vérifiez la cohérence.",
+                "💡 Éliminez les possibilités impossibles pour réduire les options.",
+                "💡 Méthode : Placez d'abord les éléments avec des contraintes claires.",
+                "💡 Stratégie : Utilisez la déduction logique pour trouver les cases restantes.",
+                "💡 Astuce : Chaque élément n'apparaît qu'une seule fois dans le tableau.",
+                "💡 Technique : Vérifiez que chaque règle est respectée avant de valider."
+            ];
+            
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            showFeedback(randomHint, 'info');
+        }
+
+        function resetGame() {
+            // Remettre toutes les cartes dans leurs conteneurs d'origine
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                const type = card.dataset.type;
+                const originalContainer = document.getElementById(`${type}-cards`);
+                originalContainer.appendChild(card);
+                card.style.opacity = '1';
+            });
+
+            // Réinitialiser les zones de dépôt
+            const dropZones = document.querySelectorAll('.drop-zone');
+            dropZones.forEach(zone => {
+                zone.innerHTML = 'Glissez ici';
+                zone.classList.remove('occupied', 'drag-over');
+            });
+
+            // Réinitialiser les données
+            currentPlacements = {};
+            clearFeedback();
+            
+            // Supprimer les animations
+            document.querySelectorAll('.table-cell').forEach(cell => {
+                cell.style.animation = '';
+            });
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.style.display = 'block';
+        }
+
+        function clearFeedback() {
+            const feedback = document.getElementById('feedback');
+            feedback.style.display = 'none';
+        }
+
+        // Ajouter des styles CSS pour l'animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
